@@ -322,13 +322,16 @@ String _minifyCss(String css, {required bool removeComments}) {
   result = result.replaceAll(RegExp(r'\s+'), ' ');
 
   // Remove spaces around punctuation
-  result = result.replaceAll(RegExp(r'\s*([{};:,>+~])\s*'), r'$1');
+  result = result.replaceAllMapped(
+    RegExp(r'\s*([{};:,>+~])\s*'),
+    (match) => match[1]!,
+  );
 
   // Remove spaces in selectors
   result = result.replaceAll(RegExp(r'\s*,\s*'), ',');
 
   // Remove last semicolon in declaration block
-  result = result.replaceAll(RegExp(r';(\s*})'), r'$1');
+  result = result.replaceAll(RegExp(r';\s*}'), '}');
 
   // Remove leading/trailing spaces from rules
   result = result.replaceAll(RegExp(r'{\s*'), '{');
@@ -405,9 +408,9 @@ String _optimizeColors(String css) {
   };
 
   for (final entry in colorMap.entries) {
-    result = result.replaceAll(
+    result = result.replaceAllMapped(
       RegExp('(^|[^a-zA-Z])${entry.key}([^a-zA-Z]|\$)', caseSensitive: false),
-      '\$1${entry.value}\$2',
+      (match) => '${match[1]}${entry.value}${match[2]}',
     );
   }
 
