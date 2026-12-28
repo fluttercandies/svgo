@@ -676,6 +676,20 @@ blue"/>
   });
 
   group('minifyStyles plugin', () {
+    test('preserves separators around named colors', () {
+      const input = '''
+<svg xmlns="http://www.w3.org/2000/svg">
+  <style>:root { --background: white; --diagramLines: black; }</style>
+  <rect style="fill:white;stroke:black"/>
+</svg>''';
+
+      final result = optimize(input, SvgoConfig(plugins: [minifyStyles]));
+
+      expect(result.data, contains('--background:#fff'));
+      expect(result.data, contains('--diagramLines:#000'));
+      expect(result.data, contains('fill:#fff;stroke:#000'));
+    });
+
     test('minifies style element content', () {
       const input = '''
 <svg xmlns="http://www.w3.org/2000/svg">
